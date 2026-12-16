@@ -2,7 +2,13 @@ import { type AbilityName } from '@smogon/calc';
 import { type DropdownOption } from '@showdex/components/form';
 import { type CalcdexPokemon, type CalcdexPokemonAlt, type CalcdexPokemonUsageAlt } from '@showdex/interfaces/calc';
 import { dedupeArray, formatId } from '@showdex/utils/core';
-import { detectGenFromFormat, detectLegacyGen, legalLockedFormat } from '@showdex/utils/dex';
+import {
+  detectBaseballMod,
+  detectGenFromFormat,
+  detectLegacyGen,
+  getBaseballModAbilitiesPool,
+  legalLockedFormat,
+} from '@showdex/utils/dex';
 import { percentage } from '@showdex/utils/humanize';
 import {
   type CalcdexPokemonUsageAltSorter,
@@ -36,6 +42,7 @@ export const buildAbilityOptions = (
   // so make sure we return an empty array
   const gen = detectGenFromFormat(format);
   const legacy = detectLegacyGen(gen);
+  const baseballMod = detectBaseballMod(format);
 
   if (legacy || !pokemon?.speciesForme) {
     return options;
@@ -74,7 +81,7 @@ export const buildAbilityOptions = (
       label: translateHeader(groupLabel),
       options: [{
         label: translate(ability),
-        rightLabel: findUsagePercent(ability),
+        rightLabel: findUsagePercent?.(ability),
         value: ability,
       }],
     });
@@ -96,7 +103,7 @@ export const buildAbilityOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -120,7 +127,7 @@ export const buildAbilityOptions = (
 
         return {
           label: translate(flat),
-          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent(alt),
+          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent?.(alt),
           value: flat,
         };
       }),
@@ -161,7 +168,7 @@ export const buildAbilityOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -173,7 +180,7 @@ export const buildAbilityOptions = (
       label: translateHeader('Inherited'),
       options: [{
         label: translate(ability),
-        rightLabel: findUsagePercent(ability),
+        rightLabel: findUsagePercent?.(ability),
         value: ability,
       }],
     });
@@ -183,20 +190,27 @@ export const buildAbilityOptions = (
 
   // show all possible abilities if format is not provided, is not legal-locked, or
   // no legal abilities are available (probably because the Pokemon doesn't exist in the `dex`'s gen)
-  if (showAll || !legalLockedFormat(format) || !abilities?.length) {
-    const otherAbilities = Object.values(BattleAbilities || {})
-      .map((a) => a?.name as AbilityName)
+  if (showAll || !!baseballMod || !legalLockedFormat(format) || !abilities?.length) {
+    const allPool = baseballMod
+      ? getBaseballModAbilitiesPool(baseballMod)
+      : (typeof BattleAbilities !== 'undefined'
+        ? Object.values(BattleAbilities || {}).map((a) => a?.name as AbilityName)
+        : []);
+
+    const otherAbilities = allPool
       .filter((n) => !!n && formatId(n) !== 'noability' && !filterAbilities.includes(n))
       .sort(usageSorter);
 
-    options.push({
-      label: translateHeader('All'),
-      options: otherAbilities.map((name) => ({
-        label: translate(name),
-        rightLabel: findUsagePercent(name),
-        value: name,
-      })),
-    });
+    if (otherAbilities.length) {
+      options.push({
+        label: translateHeader('All'),
+        options: otherAbilities.map((name) => ({
+          label: translate(name),
+          rightLabel: findUsagePercent?.(name),
+          value: name,
+        })),
+      });
+    }
   }
 
   return options;

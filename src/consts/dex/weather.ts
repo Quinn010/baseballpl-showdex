@@ -71,6 +71,7 @@ export const WeatherMap: Record<string, Weather> = {
   deltastream: 'Strong Winds',
   desolateland: 'Harsh Sunshine',
   primordialsea: 'Heavy Rain',
+  meteorshower: 'Meteor Shower',
 };
 
 /**
@@ -190,6 +191,11 @@ export const WeatherDescriptions: Record<Weather, FieldConditionDescription> = {
     //   + 'This weather remains in effect until this ability is no longer active for any Pokemon, or '
     //   + 'the weather is changed by the Desolate land or Primordial Sea abilities.',
   },
+
+  'Meteor Shower': {
+    label: 'Meteor Shower',
+    shortDesc: `Public Domain: Weather Ball is Dragon (100 BP), Swift 2${times}, Over Ray 1.5${times}, Meteor Beam +2 SpA.`,
+  },
 };
 
 /**
@@ -203,4 +209,5 @@ export const WeatherBallTypeConditions: Partial<Record<Showdown.TypeName, Weathe
   Water: ['Rain', 'Heavy Rain'],
   Ice: ['Hail', 'Snow'],
   Rock: ['Sand'],
+  Dragon: ['Meteor Shower'],
 };

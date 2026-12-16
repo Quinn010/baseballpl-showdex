@@ -1,5 +1,11 @@
-import { type Generation, type GenerationNum, type Specie } from '@smogon/calc';
+import {
+  Generations,
+  type Generation,
+  type GenerationNum,
+  type Specie,
+} from '@smogon/calc';
 import { env } from '@showdex/utils/core';
+import { detectBaseballMod } from './baseballplMods';
 import { detectGenFromFormat } from './detectGenFromFormat';
 import { getDexForFormat } from './getDexForFormat';
 import { getNaturesDex } from './getNaturesDex';
@@ -21,6 +27,12 @@ import { notFullyEvolved } from './notFullyEvolved';
 export const getGenDexForFormat = (
   format: string | GenerationNum,
 ): Generation => {
+  const modId = detectBaseballMod(format);
+
+  if (modId) {
+    return Generations.getMod!(modId);
+  }
+
   const dex = getDexForFormat(format);
 
   if (!dex) {

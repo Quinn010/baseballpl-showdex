@@ -8,6 +8,7 @@ import {
   getDexForFormat,
   getDynamicMoveType,
   getMaxMove,
+  hasBaseballModAbility,
 } from '@showdex/utils/dex';
 // import { calcBoostedStats } from './calcBoostedStats';
 import { calcMoveBasePower } from './calcMoveBasePower';
@@ -118,7 +119,7 @@ export const getMoveOverrideDefaults = (
   output.hits = (typeof multihit === 'number' && multihit) || clamp(
     0,
     !!output.minHits && !!output.maxHits && (
-      (ability === 'Skill Link' as AbilityName && clamp(output.minHits, 5, output.maxHits))
+      ((hasBaseballModAbility(ability, 'Skill Link') || ability === ('Pandemonic Feast' as AbilityName)) && clamp(output.minHits, 5, output.maxHits))
         || (item === 'Loaded Dice' as ItemName && clamp(output.minHits, 4, output.maxHits))
         || Math.floor((output.minHits + output.maxHits) / 2)
     ),

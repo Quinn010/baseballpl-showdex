@@ -1,6 +1,7 @@
 import {
   type AbilityName,
   type MoveName,
+  MOD_MOVES,
   Move as SmogonMove,
   toID,
 } from '@smogon/calc';
@@ -8,6 +9,7 @@ import { MOVES } from '@smogon/calc/dist/data/moves';
 import { type CalcdexBattleField, type CalcdexMoveOverride, type CalcdexPokemon } from '@showdex/interfaces/calc';
 import { clamp } from '@showdex/utils/core';
 import {
+  detectBaseballMod,
   detectGenFromFormat,
   determineCriticalHit,
   determineMoveTargets,
@@ -89,7 +91,8 @@ export const createSmogonMove = (
   // update (2024/07/20): need access to drain[] for result.recovery(), but the Showdown dex doesn't have it :c
   // (tho Showdown's & Smogon's dexes both provide recoil[] in the same format: [numerator: number, denominator: number] to form the damage ratio)
   // fortunately for us, we're already bundling all move data that comes with @smogon/calc, so why not make use of it? LOL
-  const smogonMoveData = MOVES[gen][moveName];
+  const modId = detectBaseballMod(format);
+  const smogonMoveData = (modId ? MOD_MOVES[modId]?.[moveName] : null) || MOVES[gen]?.[moveName];
 
   if (Array.isArray(smogonMoveData?.drain)) {
     overrides.drain = [...smogonMoveData.drain];

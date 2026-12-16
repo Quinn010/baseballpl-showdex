@@ -6,6 +6,7 @@
 
 import { type ItemName } from '@smogon/calc';
 import { type CalcdexPokemon } from '@showdex/interfaces/calc';
+import { getBaseballModCustomMega } from './baseballplMods';
 
 /**
  * Determine what the provided `pokemon`'s species forme should be.
@@ -152,5 +153,5 @@ export const determineSpeciesForme = (
     }
   }
 
-  return currentForme;
+  return getBaseballModCustomMega(null, currentForme, item) || currentForme;
 };

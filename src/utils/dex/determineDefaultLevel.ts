@@ -1,4 +1,6 @@
+import { MOD_META } from '@smogon/calc';
 import { env, nonEmptyObject } from '@showdex/utils/core';
+import { detectBaseballMod } from './baseballplMods';
 import { parseBattleFormat } from './parseBattleFormat';
 import { getGenfulFormat } from './getGenfulFormat';
 
@@ -17,12 +19,18 @@ import { getGenfulFormat } from './getGenfulFormat';
 export const determineDefaultLevel = (
   format: string,
 ): number => {
+  const modId = detectBaseballMod(format);
+
+  if (modId) {
+    return MOD_META[modId].defaultLevel;
+  }
+
   const {
     gen,
     base: formatBase,
   } = parseBattleFormat(format);
 
-  if (!gen || !formatBase || !nonEmptyObject(BattleFormats)) {
+  if (!gen || !formatBase || typeof BattleFormats === 'undefined' || !nonEmptyObject(BattleFormats)) {
     return null;
   }
 

@@ -1,5 +1,6 @@
 import { type GenerationNum, type Weather } from '@smogon/calc';
 import { LegacyWeatherNames, WeatherMap, WeatherNames } from '@showdex/consts/dex';
+import { detectBaseballMod } from './baseballplMods';
 import { detectGenFromFormat } from './detectGenFromFormat';
 
 /**
@@ -61,6 +62,10 @@ export const getWeatherConditions = (
     if (hailIndex > -1) {
       weatherNames.splice(hailIndex, 1);
     }
+  }
+
+  if (typeof format === 'string' && detectBaseballMod(format) === 'publicdomain') {
+    weatherNames.push('Meteor Shower');
   }
 
   return weatherNames;

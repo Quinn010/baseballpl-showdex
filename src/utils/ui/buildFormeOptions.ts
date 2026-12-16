@@ -1,9 +1,12 @@
+import { MOD_META } from '@smogon/calc';
 import { type DropdownOption } from '@showdex/components/form';
 import { type CalcdexPokemon, type CalcdexPokemonUsageAlt } from '@showdex/interfaces/calc';
 import { formatId, nonEmptyObject } from '@showdex/utils/core';
 // import { logger } from '@showdex/utils/debug';
 import {
+  detectBaseballMod,
   detectDoublesFormat,
+  getBaseballModSpeciesPool,
   getDexForFormat,
   guessTableFormatKey,
   guessTableFormatSlice,
@@ -47,7 +50,63 @@ export const buildFormeOptions = (
 ): CalcdexPokemonFormeOption[] => {
   const options: CalcdexPokemonFormeOption[] = [];
 
-  if (!format || !nonEmptyObject(BattleTeambuilderTable)) {
+  if (!format) {
+    return options;
+  }
+
+  const baseballMod = detectBaseballMod(format);
+
+  if (baseballMod) {
+    const {
+      altFormes,
+      transformedForme,
+      usageFinder: findUsagePercent,
+      usageSorter,
+      translate: translateFromConfig,
+      translateHeader: translateHeaderFromConfig,
+    } = config || {};
+
+    const translate = (v: string) => translateFromConfig?.(v) || v;
+    const translateHeader = (v: string, d?: string) => translateHeaderFromConfig?.(v) || d || v;
+    const filterFormes: string[] = [];
+
+    if ((altFormes?.length || 0) > (transformedForme ? 0 : 1)) {
+      const sortedAltFormes = [...altFormes].sort(usageSorter).filter((f) => !!f && !f?.endsWith('-Tera'));
+      const groupLabel = (!!transformedForme && 'Transformed') || 'Formes';
+
+      options.push({
+        label: translateHeader(groupLabel),
+        options: sortedAltFormes.map((forme) => {
+          filterFormes.push(forme);
+
+          return {
+            label: translate(forme),
+            rightLabel: findUsagePercent?.(forme),
+            value: forme,
+          };
+        }),
+      });
+    }
+
+    const poolSpecies = getBaseballModSpeciesPool(baseballMod)
+      .filter((name) => !!name && !filterFormes.includes(name))
+      .sort(usageSorter);
+
+    if (poolSpecies.length) {
+      options.push({
+        label: MOD_META[baseballMod].shortName,
+        options: poolSpecies.map((name) => ({
+          label: translate(name),
+          rightLabel: findUsagePercent?.(name),
+          value: name,
+        })),
+      });
+    }
+
+    return options;
+  }
+
+  if (typeof BattleTeambuilderTable === 'undefined' || !nonEmptyObject(BattleTeambuilderTable)) {
     return options;
   }
 

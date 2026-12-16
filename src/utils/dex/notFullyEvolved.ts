@@ -25,6 +25,10 @@ export const notFullyEvolved = (
     ? dex.species.get(species)
     : species;
 
+  if (typeof dexSpecies?.nfe === 'boolean') {
+    return dexSpecies.nfe;
+  }
+
   return dexSpecies?.evos?.some((evo) => {
     const evoSpecies = dex.species.get(evo);
 

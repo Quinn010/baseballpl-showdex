@@ -1,4 +1,5 @@
 import { DoublesFormatMatchers } from '@showdex/consts/dex';
+import { detectBaseballMod } from './baseballplMods';
 import { detectLegacyGen } from './detectLegacyGen';
 
 /**
@@ -13,4 +14,4 @@ export const detectDoublesFormat = (
   format: string,
 ): boolean => !!format
   && !detectLegacyGen(format) // if gen detection fails, this would pass anyway
-  && DoublesFormatMatchers.some((r) => r.test(format));
+  && (detectBaseballMod(format) === 'gen9fevgc' || DoublesFormatMatchers.some((r) => r.test(format)));

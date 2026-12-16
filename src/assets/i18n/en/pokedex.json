@@ -312,6 +312,10 @@
       "label": "Rain",
       "shortDesc": "For 5 turns (8 w/ Damp Rock), $t(pokedex:types.water.0) 1.5{{times}}, $t(pokedex:types.fire.0) 0.5{{times}}."
     },
+    "meteorshower": {
+      "label": "Meteor Shower",
+      "shortDesc": "For 5 turns, Weather Ball is $t(pokedex:types.dragon.0) (100 BP), Swift 2{{times}}, Over Ray 1.5{{times}}, Meteor Beam +2 SpA."
+    },
     "sand": {
       "label": "Sand",
       "shortDesc": "For 5 turns (8 w/ Smooth Rock), $t(pokedex:stats.spd.1) 1.5{{times}} ($t(pokedex:types.rock.0) only), -6% $t(pokedex:stats.hp.1) (non-$t(pokedex:types.ground.0)/$t(pokedex:types.rock.0)/$t(pokedex:types.steel.0), non-Magic Guard/Overcoat/Sand Force/Sand Rush/Sand Veil)."

@@ -1,4 +1,5 @@
 import { formatId } from '@showdex/utils/core';
+import { isBaseballModMegaStone } from './baseballplMods';
 
 /**
  * Whether the given `item` is a Mega stone.
@@ -13,5 +14,5 @@ import { formatId } from '@showdex/utils/core';
 export const isMegaStone = (item: string): boolean => {
   const id = formatId(item);
 
-  return !!id && id !== 'eviolite' && /ite[xyz]?$/.test(id);
+  return !!id && ((id !== 'eviolite' && /ite[xyz]?$/.test(id)) || isBaseballModMegaStone(item));
 };

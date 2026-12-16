@@ -1,3 +1,35 @@
+# Showdex (BaseballPL Edition)
+
+Browser extension fork of [Showdex](https://github.com/doshidak/showdex) with built-in client-side support for all **7 BaseballPL Pet Mods** on **Dragon Heaven (`*.psim.us`)** and **Pokémon Showdown (`play.pokemonshowdown.com`)** — no server-side changes or Dragon Heaven server admin involvement required.
+
+## Supported Pet Mods & Sample Sets
+
+- **Touhoumons OU** (`gen9touhoumons`)
+- **Deltamons OU** (`gen9deltamonou`)
+- **Fusion Evolution VGC Reg C** (`gen9fusionevolutionvgcregc` — Lv. 50 Doubles)
+- **Perfect Vision D2** (`gen9ndperfectvisiond2`)
+- **Public Domain** (`gen9publicdomain`)
+- **Six by Six** (`gen9sixbysix`)
+- **Crossover Chaos (Version C)** (`gen9crossoverchaosverc`)
+
+Includes custom species, moves, abilities (including Fusion Evolution composites), items, Mega Stones / custom forme items, custom weather (`Meteor Shower`), mod mechanics, and bundled BaseballPL sample sets.
+
+## Installation (Chrome / Edge / Brave & Firefox)
+
+Download the release archives from the [**GitHub Releases**](https://github.com/Quinn010/baseballpl-showdex/releases) page:
+
+- **Chrome / Edge / Brave (`.chrome.zip`)**:
+  1. Download and unzip the `*.chrome.zip` archive.
+  2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
+  3. Enable **Developer mode** and click **Load unpacked**, then select the unzipped folder.
+- **Firefox (`.firefox.xpi`)**:
+  1. Download the `*.firefox.xpi` archive.
+  2. Open `about:debugging#/runtime/this-firefox` → click **Load Temporary Add-on...** and select the `.xpi` file (or install permanently in Firefox Developer Edition / Nightly with `xpinstall.signatures.required` set to `false` in `about:config`).
+
+Looking for the standalone web Damage Calculator and Speed Tiers app? See [**baseballpl-calc**](https://github.com/Quinn010/baseballpl-calc).
+
+---
+
 <p align="center">
   <img alt="showdex-icon" width="250px" src="./src/assets/favicons/showdex-1024.png">
 </p>

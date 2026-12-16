@@ -19,6 +19,7 @@ import {
   detectGenFromFormat,
   detectLegacyGen,
   getGenDexForFormat,
+  hasBaseballModAbility,
   notFullyEvolved,
 } from '@showdex/utils/dex';
 import { calcPokemonHpPercentage } from './calcPokemonHp';
@@ -176,7 +177,7 @@ export const createSmogonPokemon = (
     // +2 Unburden Hawlucha calcing 1HKO instead of the 86% it actually did. gating on the abilities that can even
     // *have* a boosted stat keeps that switch unreachable for everyone else.
     boostedStat: (
-      PokemonBoosterAbilities.includes(ability)
+      hasBaseballModAbility(ability, ...PokemonBoosterAbilities)
         && (pokemon.dirtyBoostedStat || pokemon.boostedStat)
     ) || 'auto',
 
@@ -208,16 +209,14 @@ export const createSmogonPokemon = (
         }, {}),
       },
 
-      // note: there's a cool utility called expand() that merges two objects together,
-      // which also merges array values, keeping the array length of the source object.
-      // for instance, Greninja, who has the types ['Water', 'Dark'] and the Protean ability
-      // can 'typechange' into ['Poison'], but passing in only ['Poison'] here causes expand()
-      // to merge ['Water', 'Dark'] and ['Poison'] into ['Poison', 'Dark'] ... oh noo :o
-      types: [
-        ...(pokemon.dirtyTypes?.length ? pokemon.dirtyTypes : pokemon.types),
-        null,
-        null, // update (2022/11/02): hmm... don't think @smogon/calc supports 3 types lol
-      ].slice(0, 2) as SmogonPokemonOverrides['types'],
+      // Preserve 3 types when present (e.g. Goodra-Hisui-Real Life in Public Domain)
+      types: (() => {
+        const rawTypes = pokemon.dirtyTypes?.length ? pokemon.dirtyTypes : pokemon.types;
+
+        return (rawTypes.length > 2
+          ? rawTypes.slice(0, 3)
+          : [...rawTypes, null, null].slice(0, 2)) as SmogonPokemonOverrides['types'];
+      })(),
     },
   };
 

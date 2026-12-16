@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "allowUnreachableCode": true,
+    "allowUnusedLabels": true,
+    "declaration": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "incremental": true,
+    "lib": ["es2019", "dom"],
+    "module": "commonjs",
+    "noEmitOnError": true,
+    "noFallthroughCasesInSwitch": false,
+    "noImplicitReturns": false,
+    "sourceMap": true,
+    "strict": false,
+    "target": "es2019",
+    "removeComments": true,
+    "rootDir": "./src",
+    "outDir": "dist",
+    "types": ["jest", "node"],
+    "downlevelIteration": false,
+    "tsBuildInfoFile": ".tsbuildinfo"
+  },
+  "exclude": ["dist"]
+}

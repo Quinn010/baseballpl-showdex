@@ -4,7 +4,9 @@ import { uarr } from '@showdex/consts/core';
 import { type CalcdexBattleField, type CalcdexPokemon, type CalcdexPokemonAlt } from '@showdex/interfaces/calc';
 import { dedupeArray, formatId } from '@showdex/utils/core';
 import {
+  detectBaseballMod,
   detectGenFromFormat,
+  getBaseballModMovesPool,
   getDexForFormat,
   getDynamicMoveType,
   getMaxMove,
@@ -61,8 +63,9 @@ export const buildMoveOptions = (
 
   const dex = getDexForFormat(format);
   const gen = detectGenFromFormat(format);
+  const baseballMod = detectBaseballMod(format);
   const legalLocked = legalLockedFormat(format);
-  const showAllMoves = include === 'all' || !legalLocked;
+  const showAllMoves = include === 'all' || !!baseballMod || !legalLocked;
 
   const ability = pokemon.dirtyAbility ?? pokemon.ability;
   const item = pokemon.dirtyItem ?? pokemon.item;
@@ -107,7 +110,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(zMove),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           subLabel: zMove === name ? null : `${uarr} ${translate(name)}`,
           value: name,
         };
@@ -133,7 +136,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(maxMove),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           subLabel: maxMove === name ? null : `${uarr} ${translate(name)}`,
           value: name,
         };
@@ -154,7 +157,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -173,7 +176,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -192,7 +195,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -214,7 +217,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(flat),
-          rightLabel: findUsagePercent(alt),
+          rightLabel: findUsagePercent?.(alt),
           value: flat,
         };
       }),
@@ -223,7 +226,7 @@ export const buildMoveOptions = (
 
   const remainingUsageMoves = usageAlts?.filter((a) => (
     !!a
-      && !!(detectUsageAlt(a) || findUsagePercent(a))
+      && !!(detectUsageAlt(a) || findUsagePercent?.(a))
       && !filterMoves.includes(flattenAlt(a))
   ));
 
@@ -237,16 +240,16 @@ export const buildMoveOptions = (
 
         return {
           label: translate(flat),
-          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent(alt),
+          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent?.(alt),
           value: flat,
         };
       }),
     });
   }
 
-  const learnset = getPokemonLearnset(format, speciesForme, showAllMoves);
+  const learnset = baseballMod ? [] : getPokemonLearnset(format, speciesForme, showAllMoves);
 
-  if (transformedForme) {
+  if (transformedForme && !baseballMod) {
     learnset.push(...getPokemonLearnset(format, transformedForme, showAllMoves));
   }
 
@@ -262,7 +265,7 @@ export const buildMoveOptions = (
 
         return {
           label: translate(name),
-          rightLabel: findUsagePercent(name),
+          rightLabel: findUsagePercent?.(name),
           value: name,
         };
       }),
@@ -275,30 +278,37 @@ export const buildMoveOptions = (
       || !legalLocked
       || gen < 8 // Hidden Power natively exists in Gens 2-7
       || /nat(?:ional)?dex/i.test(formatId(format))
+      || !!baseballMod
   );
 
+  const rawMoveNames: MoveName[] = baseballMod
+    ? getBaseballModMovesPool(baseballMod)
+    : (typeof BattleMovedex !== 'undefined'
+      ? Object.keys(BattleMovedex || {})
+        .map((moveid) => dex.moves.get(moveid)?.name as MoveName)
+      : []);
+
   if (includeHiddenPower) {
-    // regex filters out 'hiddenpowerfighting70', which is 'hiddenpowerfighting' (BP 60),
-    // but with a BP of 70 lol (don't care about the BP here though, we just need the name)
-    const unsortedHpMoves = Object.keys(BattleMovedex || {})
-      .map((moveid) => dex.moves.get(moveid)?.name as MoveName)
+    const unsortedHpMoves = rawMoveNames
       .filter((n) => !!n && /^hiddenpower[a-z]*$/i.test(formatId(n)) && !filterMoves.includes(n));
 
     // using a Set makes sure we have no duplicate entries in the array
     const hpMoves = dedupeArray(unsortedHpMoves).sort(usageSorter);
 
-    options.push({
-      label: translateHeader('Hidden Power'),
-      options: hpMoves.map((name) => {
-        filterMoves.push(name);
+    if (hpMoves.length) {
+      options.push({
+        label: translateHeader('Hidden Power'),
+        options: hpMoves.map((name) => {
+          filterMoves.push(name);
 
-        return {
-          label: translate(name),
-          rightLabel: findUsagePercent(name),
-          value: name,
-        };
-      }),
-    });
+          return {
+            label: translate(name),
+            rightLabel: findUsagePercent?.(name),
+            value: name,
+          };
+        }),
+      });
+    }
   }
 
   // it's everyday bro v_v
@@ -306,7 +316,7 @@ export const buildMoveOptions = (
     label: translateHeader('Daily'),
     options: [{
       label: translate('Struggle' as MoveName),
-      rightLabel: findUsagePercent('Struggle' as MoveName),
+      rightLabel: findUsagePercent?.('Struggle' as MoveName),
       value: 'Struggle' as MoveName,
     }],
   });
@@ -315,8 +325,7 @@ export const buildMoveOptions = (
 
   // show all possible moves if the format is not legal-locked or no learnset is available
   if (showAllMoves || !learnset.length) {
-    const otherMoves = Object.keys(BattleMovedex || {})
-      .map((moveid) => dex.moves.get(moveid)?.name as MoveName)
+    const otherMoves = rawMoveNames
       .filter((n) => !!n && !/^(?:G-)?Max\s+|Hidden\s*Power/i.test(n) && !filterMoves.includes(n))
       .sort(usageSorter);
 
@@ -330,7 +339,7 @@ export const buildMoveOptions = (
       label: translateHeader('All'),
       options: otherMoves.map((name) => ({
         label: translate(name),
-        rightLabel: findUsagePercent(name),
+        rightLabel: findUsagePercent?.(name),
         value: name,
       })),
     });

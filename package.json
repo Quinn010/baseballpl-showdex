@@ -1,20 +1,20 @@
 {
-  "name": "showdex",
+  "name": "baseballpl-showdex",
   "version": "1.4.2",
-  "description": "Pokémon Showdown extension that harnesses the power of parabolic calculus to strategically extract your opponents' Elo.",
+  "description": "Showdex fork with full client-side BaseballPL Pet Mod support (7 mods + bundled sample sets) for Dragon Heaven & Pokémon Showdown.",
   "author": "Keith Choison <keith@tize.io>",
   "license": "AGPL-3.0",
-  "homepage": "https://github.com/doshidak/showdex",
+  "homepage": "https://github.com/Quinn010/baseballpl-showdex",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/doshidak/showdex.git"
+    "url": "git+https://github.com/Quinn010/baseballpl-showdex.git"
   },
   "bugs": {
-    "url": "https://github.com/doshidak/showdex/issues"
+    "url": "https://github.com/Quinn010/baseballpl-showdex/issues"
   },
   "private": true,
   "engines": {
-    "node": "^24.0.0",
+    "node": ">=22.0.0",
     "pnpm": "^10.0.0"
   },
   "packageManager": "pnpm@10.33.0+sha512.10568bb4a6afb58c9eb3630da90cc9516417abebd3fabbe6739f0ae795728da1491e9db5a544c76ad8eb7570f5c4bb3d6c637b2cb41bfdcdb47fa823c8649319",
@@ -24,7 +24,8 @@
     "commit": "./node_modules/cz-customizable/standalone.js",
     "cm": "pnpm commit",
     "cz": "pnpm commit",
-    "postinstall": "pnpm patch-ghooks",
+    "postinstall": "pnpm patch-ghooks && pnpm build:calc",
+    "build:calc": "pnpm --filter @smogon/calc run compile",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
@@ -89,7 +90,7 @@
     "@react-hook/size": "^2.1.2",
     "@react-spring/web": "^10.0.3",
     "@reduxjs/toolkit": "^2.11.2",
-    "@smogon/calc": "^0.11.0",
+    "@smogon/calc": "workspace:*",
     "@tippyjs/react": "^4.2.6",
     "@use-gesture/react": "^10.2.27",
     "base-64": "^1.0.0",
@@ -125,6 +126,7 @@
     "uuid": "^13.0.0"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@swc/core": "^1.15.21",
     "@types/base-64": "^1.0.0",
@@ -187,7 +189,6 @@
       "webpack-visualizer-plugin2>react-dom": "$react-dom"
     },
     "patchedDependencies": {
-      "@smogon/calc@0.11.0": "patches/@smogon__calc@0.11.0.patch",
       "react-select@5.10.2": "patches/react-select@5.10.2.patch"
     }
   }

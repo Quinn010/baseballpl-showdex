@@ -11,7 +11,9 @@ import {
 import { useCalcdexSettings, useTeamdexPresets } from '@showdex/redux/store';
 import { logger } from '@showdex/utils/debug';
 import {
+  detectBaseballMod,
   detectGenFromFormat,
+  getBaseballModPresets,
   getGenfulFormat,
   getGenlessFormat,
   legalLockedFormat,
@@ -194,6 +196,7 @@ export const useBattlePresets = (
   const gen = detectGenFromFormat(format);
   const genlessFormat = getGenlessFormat(format);
   const randoms = genlessFormat?.includes('random');
+  const baseballMod = detectBaseballMod(format);
 
   // Champions (non-Randoms) formats aren't published by the pkmn Format Sets/Stats APIs -- their presets come
   // from bakedex usage bundles instead -- so don't even try (it'd just 404)
@@ -215,12 +218,16 @@ export const useBattlePresets = (
     teamdexPresets,
   ]);
 
+  const baseballModPresets = React.useMemo(() => (
+    baseballMod ? getBaseballModPresets(baseballMod, format) : []
+  ), [baseballMod, format]);
+
   const shouldSkipAny = disabled || !gen || !genlessFormat;
-  const shouldSkipBundles = shouldSkipAny || !includePresetsBundles?.length;
-  const shouldSkipFormats = shouldSkipAny || randoms || champions || !downloadSmogonPresets;
-  const shouldSkipFormatStats = shouldSkipAny || randoms || champions || !downloadUsageStats;
-  const shouldSkipRandoms = shouldSkipAny || !randoms || !downloadRandomsPresets;
-  const shouldSkipRandomsStats = shouldSkipAny || !randoms || !downloadUsageStats;
+  const shouldSkipBundles = shouldSkipAny || !!baseballMod || !includePresetsBundles?.length;
+  const shouldSkipFormats = shouldSkipAny || !!baseballMod || randoms || champions || !downloadSmogonPresets;
+  const shouldSkipFormatStats = shouldSkipAny || !!baseballMod || randoms || champions || !downloadUsageStats;
+  const shouldSkipRandoms = shouldSkipAny || !!baseballMod || !randoms || !downloadRandomsPresets;
+  const shouldSkipRandomsStats = shouldSkipAny || !!baseballMod || !randoms || !downloadUsageStats;
 
   const {
     data: bundledPresets,
@@ -285,7 +292,7 @@ export const useBattlePresets = (
 
   const presets = React.useMemo<CalcdexPokemonPreset[]>(() => {
     if (randoms) {
-      return [...(randomsPresets || [])];
+      return baseballMod ? [...baseballModPresets] : [...(randomsPresets || [])];
     }
 
     const output = [
@@ -293,9 +300,10 @@ export const useBattlePresets = (
       // (e.g. a saved gen9ou set) don't appear in a gen9championsou Honkdex; presets without a format
       // tag pass through presetFormatMatches() unchanged (they're treated as format-agnostic)
       ...(teambuilderPresets || []).filter((p) => presetFormatMatches(genlessFormat, p)),
+      ...baseballModPresets,
       // scope bundle presets the same way — prevents a vgc2025 or championsbss bundle from supplying
       // mons (and sets) that are illegal in the current format (e.g. Great Tusk in championsou)
-      ...(bundledPresets || []).filter((p) => presetFormatMatches(genlessFormat, p)),
+      ...(!baseballMod ? (bundledPresets || []).filter((p) => presetFormatMatches(genlessFormat, p)) : []),
       // shouldSkip{Formats,FormatStats} only skips the FETCH — the RTK query hooks still return cached
       // gen-wide data (e.g. gen9ou presets/usage cached by another Calcdex instance). A Champions Honkdex
       // skips both (the pkmn APIs don't publish champs), so it must also IGNORE that cached data here, else
@@ -305,13 +313,15 @@ export const useBattlePresets = (
       ...((!shouldSkipFormatStats && formatStats) || []),
     ];
 
-    if (!legalFormat || includeOtherMetaPresets) {
+    if (!legalFormat || includeOtherMetaPresets || baseballMod) {
       return output;
     }
 
     // note: legalLockedFormat() internally removes the gen, so `p.format` being genless is all g
     return output.filter((p) => legalLockedFormat(p.format));
   }, [
+    baseballMod,
+    baseballModPresets,
     bundledPresets,
     formatPresets,
     formatStats,

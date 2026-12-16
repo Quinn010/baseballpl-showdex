@@ -1,5 +1,6 @@
 import { type GenerationNum } from '@smogon/calc';
 import { clamp } from '@showdex/utils/core';
+import { detectBaseballMod } from './baseballplMods';
 
 // update (2023/01/30): from a Teambuilder dump that brokenmotor shared, there's apparently a format called
 // 'gen8350cup', which results in a gen number of 8350 LOL. right, so I can only assume a single digit gen for now,
@@ -28,6 +29,10 @@ export const detectGenFromFormat = (
 ): GenerationNum => {
   if (typeof format === 'number') {
     return clamp(0, format) as GenerationNum;
+  }
+
+  if (typeof format === 'string' && detectBaseballMod(format)) {
+    return 9;
   }
 
   if (!GenFormatRegex.test(format)) {

@@ -2,7 +2,12 @@ import { type GenerationNum } from '@smogon/calc';
 import { PokemonInitialStats, PokemonStatNames } from '@showdex/consts/dex';
 import { type CalcdexPokemon } from '@showdex/interfaces/calc';
 import { nonEmptyObject } from '@showdex/utils/core';
-import { detectLegacyGen, getDefaultSpreadValue } from '@showdex/utils/dex';
+import {
+  detectBaseballMod,
+  detectLegacyGen,
+  getDefaultSpreadValue,
+  hasBaseballModAbility,
+} from '@showdex/utils/dex';
 import { calcPokemonStat } from './calcPokemonStat';
 
 /**
@@ -32,7 +37,7 @@ export const calcPokemonSpreadStats = (
   const defaultIv = getDefaultSpreadValue('iv', format);
   const defaultEv = getDefaultSpreadValue('ev', format);
 
-  return PokemonStatNames.reduce((prev, stat) => {
+  const stats = PokemonStatNames.reduce((prev, stat) => {
     // update (2026/09/12): Transform copies the target's actual stats (Pokemon#transformInto() assigns the target's
     // storedStats outright), so once syncBattle() knows them, a transformed Pokemon's own nature/IVs/EVs are
     // irrelevant for everything but HP. deriving them from transformedBaseStats + this Pokemon's spread instead is
@@ -69,4 +74,13 @@ export const calcPokemonSpreadStats = (
 
     return prev;
   }, { ...PokemonInitialStats });
+
+  if (
+    detectBaseballMod(format) === 'publicdomain'
+    && hasBaseballModAbility(pokemon.dirtyAbility || pokemon.ability, 'Wonder Guard')
+  ) {
+    stats.hp = 1;
+  }
+
+  return stats;
 };

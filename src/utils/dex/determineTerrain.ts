@@ -1,5 +1,6 @@
 import { type Terrain } from '@smogon/calc';
 import { type CalcdexPokemon } from '@showdex/interfaces/calc';
+import { hasBaseballModAbility } from './baseballplMods';
 
 /**
  * Determines what `Terrain` the provided `pokemon` could invoke.
@@ -23,27 +24,20 @@ export const determineTerrain = (
 
   const ability = dirtyAbility || revealedAbility;
 
-  switch (ability) {
-    case 'Electric Surge':
-    case 'Hadron Engine': {
-      return 'Electric';
-    }
+  if (hasBaseballModAbility(ability, 'Electric Surge', 'Hadron Engine')) {
+    return 'Electric';
+  }
 
-    case 'Grassy Surge': {
-      return 'Grassy';
-    }
+  if (hasBaseballModAbility(ability, 'Grassy Surge')) {
+    return 'Grassy';
+  }
 
-    case 'Misty Surge': {
-      return 'Misty';
-    }
+  if (hasBaseballModAbility(ability, 'Misty Surge')) {
+    return 'Misty';
+  }
 
-    case 'Psychic Surge': {
-      return 'Psychic';
-    }
-
-    default: {
-      break;
-    }
+  if (hasBaseballModAbility(ability, 'Psychic Surge')) {
+    return 'Psychic';
   }
 
   return null;

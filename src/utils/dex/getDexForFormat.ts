@@ -1,6 +1,7 @@
 import { type GenerationNum } from '@smogon/calc';
 import { formatId } from '@showdex/utils/core';
 import { logger } from '@showdex/utils/debug';
+import { detectBaseballMod, getBaseballModDex } from './baseballplMods';
 import { detectGenFromFormat } from './detectGenFromFormat';
 
 const l = logger('@showdex/utils/dex/getDexForFormat()');
@@ -18,6 +19,12 @@ const l = logger('@showdex/utils/dex/getDexForFormat()');
  * @since 1.0.2
  */
 export const getDexForFormat = (format?: string | GenerationNum): Showdown.ModdedDex => {
+  const modId = detectBaseballMod(format);
+
+  if (modId) {
+    return getBaseballModDex(modId);
+  }
+
   if (typeof Dex === 'undefined') {
     if (__DEV__) {
       l.warn(

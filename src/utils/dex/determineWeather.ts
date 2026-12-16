@@ -1,5 +1,6 @@
 import { type GenerationNum, type Weather } from '@smogon/calc';
 import { type CalcdexPokemon } from '@showdex/interfaces/calc';
+import { hasBaseballModAbility } from './baseballplMods';
 import { detectGenFromFormat } from './detectGenFromFormat';
 
 /**
@@ -28,39 +29,32 @@ export const determineWeather = (
 
   const ability = dirtyAbility || revealedAbility;
 
-  switch (ability) {
-    case 'Delta Stream': {
-      return 'Strong Winds';
-    }
+  if (hasBaseballModAbility(ability, 'Delta Stream')) {
+    return 'Strong Winds';
+  }
 
-    case 'Desolate Land': {
-      return 'Harsh Sunshine';
-    }
+  if (hasBaseballModAbility(ability, 'Desolate Land')) {
+    return 'Harsh Sunshine';
+  }
 
-    case 'Drizzle': {
-      return 'Rain';
-    }
+  if (hasBaseballModAbility(ability, 'Drizzle')) {
+    return 'Rain';
+  }
 
-    case 'Drought':
-    case 'Orichalcum Pulse': {
-      return 'Sun';
-    }
+  if (hasBaseballModAbility(ability, 'Drought', 'Orichalcum Pulse')) {
+    return 'Sun';
+  }
 
-    case 'Primordial Sea': {
-      return 'Heavy Rain';
-    }
+  if (hasBaseballModAbility(ability, 'Primordial Sea')) {
+    return 'Heavy Rain';
+  }
 
-    case 'Sand Stream': {
-      return 'Sand';
-    }
+  if (hasBaseballModAbility(ability, 'Sand Stream')) {
+    return 'Sand';
+  }
 
-    case 'Snow Warning': {
-      return (gen || 0) < 9 ? 'Hail' : 'Snow';
-    }
-
-    default: {
-      break;
-    }
+  if (hasBaseballModAbility(ability, 'Snow Warning')) {
+    return (gen || 0) < 9 ? 'Hail' : 'Snow';
   }
 
   return null;

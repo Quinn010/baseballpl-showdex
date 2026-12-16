@@ -2,7 +2,12 @@ import { type GameType, type GenerationNum } from '@smogon/calc';
 import { type DropdownOption } from '@showdex/components/form';
 import { FormatSectionLabels, GenLabels } from '@showdex/consts/dex';
 import { formatId, nonEmptyObject } from '@showdex/utils/core';
-import { detectGenFromFormat, getGenfulFormat, parseBattleFormat } from '@showdex/utils/dex';
+import {
+  BASEBALLPL_FORMATS,
+  detectGenFromFormat,
+  getGenfulFormat,
+  parseBattleFormat,
+} from '@showdex/utils/dex';
 
 export type CalcdexBattleFormatOption = DropdownOption<string>;
 
@@ -49,8 +54,9 @@ export const buildFormatOptions = (
   },
 ): CalcdexBattleFormatOption[] => {
   const options: CalcdexBattleFormatOption[] = [];
+  const hasBattleFormats = typeof BattleFormats !== 'undefined' && nonEmptyObject(BattleFormats);
 
-  if (!nonEmptyObject(BattleFormats)) {
+  if (!hasBattleFormats && gen !== 9) {
     return options;
   }
 
@@ -70,14 +76,17 @@ export const buildFormatOptions = (
       && !f.includes('donotuse')
   ));
 
-  const favoritedFormats = Object.entries(Dex?.prefs('starredformats') || {})
-    .filter(([format, faved]) => eligible(format) && detectGenFromFormat(format) === gen && faved)
-    .map(([format]) => format);
+  const favoritedFormats = typeof Dex !== 'undefined'
+    ? Object.entries(Dex?.prefs?.('starredformats') || {})
+      .filter(([format, faved]) => eligible(format) && detectGenFromFormat(format) === gen && faved)
+      .map(([format]) => format)
+    : [];
 
-  const genFormats = Object.values(BattleFormats)
-    .filter((f) => eligible(f?.id) && detectGenFromFormat(f.id) === gen);
+  const genFormats = hasBattleFormats
+    ? Object.values(BattleFormats).filter((f) => eligible(f?.id) && detectGenFromFormat(f.id) === gen)
+    : [];
 
-  if (!favoritedFormats.length && !genFormats.length) {
+  if (!favoritedFormats.length && !genFormats.length && gen !== 9) {
     return options;
   }
 
@@ -148,8 +157,22 @@ export const buildFormatOptions = (
     });
   }
 
+  const baseballSection: CalcdexBattleFormatOption | null = gen === 9
+    ? {
+      label: 'BaseballPL',
+      options: BASEBALLPL_FORMATS.map((f) => {
+        filterFormatLabels.push(f.label);
+
+        return {
+          value: f.format,
+          label: f.label,
+        };
+      }),
+    }
+    : null;
+
   if (!sections.length) {
-    return genFormats.reduce((prev, format) => {
+    const flatOptions = genFormats.reduce((prev, format) => {
       const { base, label } = parseBattleFormat(format.id);
       const value = getGenfulFormat(gen, base);
 
@@ -166,6 +189,15 @@ export const buildFormatOptions = (
 
       return prev;
     }, [] as CalcdexBattleFormatOption[]);
+
+    if (baseballSection) {
+      return [
+        baseballSection,
+        ...(flatOptions.length ? [{ label: translateHeader('Other'), options: flatOptions }] : []),
+      ];
+    }
+
+    return flatOptions;
   }
 
   const otherFormats: CalcdexBattleFormatOption = {
@@ -193,6 +225,7 @@ export const buildFormatOptions = (
 
   options.push(
     ...sections.filter((g) => !!g.options.length),
+    ...(baseballSection ? [baseballSection] : []),
     ...(otherFormats.options.length ? [otherFormats] : []),
   );
 

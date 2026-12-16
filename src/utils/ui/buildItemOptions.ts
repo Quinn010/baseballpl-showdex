@@ -3,7 +3,12 @@ import { type DropdownOption } from '@showdex/components/form';
 import { eacute } from '@showdex/consts/core';
 import { type CalcdexPokemon, type CalcdexPokemonAlt, type CalcdexPokemonUsageAlt } from '@showdex/interfaces/calc';
 import { formatId, nonEmptyObject } from '@showdex/utils/core';
-import { detectGenFromFormat, guessTableFormatKey } from '@showdex/utils/dex';
+import {
+  detectBaseballMod,
+  detectGenFromFormat,
+  getBaseballModItemsPool,
+  guessTableFormatKey,
+} from '@showdex/utils/dex';
 import { percentage } from '@showdex/utils/humanize';
 import {
   type CalcdexPokemonUsageAltSorter,
@@ -117,7 +122,7 @@ export const buildItemOptions = (
 
         return {
           label: translate(flat),
-          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent(alt),
+          rightLabel: Array.isArray(alt) ? percentage(alt[1], alt[1] === 1 ? 0 : 2) : findUsagePercent?.(alt),
           value: flat,
         };
       }),
@@ -146,8 +151,31 @@ export const buildItemOptions = (
     });
   }
 
+  const baseballMod = detectBaseballMod(format);
+
+  if (baseballMod) {
+    const modItems = getBaseballModItemsPool(baseballMod)
+      .filter((name) => !!name && !filterItems.includes(name))
+      .sort(usageSorter);
+
+    if (modItems.length) {
+      options.push({
+        label: translateHeader('All'),
+        options: modItems.map((name) => ({
+          label: translate(name),
+          rightLabel: findUsagePercent?.(name),
+          value: name,
+        })),
+      });
+    }
+
+    return options;
+  }
+
+  const teambuilderTable = typeof BattleTeambuilderTable !== 'undefined' ? BattleTeambuilderTable : undefined;
+  const battleItems = typeof BattleItems !== 'undefined' ? BattleItems : undefined;
   const formatKey = guessTableFormatKey(format);
-  const items = BattleTeambuilderTable[formatKey]?.items || BattleTeambuilderTable?.items;
+  const items = teambuilderTable?.[formatKey]?.items || teambuilderTable?.items;
 
   // use the BattleTeambuilderTable to group items by:
   // Popular, Items, Pokemon-Specific, Usually Useless & Useless
@@ -172,7 +200,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -195,7 +223,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -218,7 +246,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -241,7 +269,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -264,7 +292,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -273,7 +301,7 @@ export const buildItemOptions = (
   }
 
   if (!nonEmptyObject(items)) {
-    const allItems = Object.values(BattleItems || {})
+    const allItems = Object.values(battleItems || {})
       .map((item) => item?.name as ItemName)
       .filter((n) => !!n && !filterItems.includes(n))
       .sort(usageSorter);
@@ -286,7 +314,7 @@ export const buildItemOptions = (
 
           return {
             label: translate(name),
-            rightLabel: findUsagePercent(name),
+            rightLabel: findUsagePercent?.(name),
             value: name,
           };
         }),
@@ -294,7 +322,7 @@ export const buildItemOptions = (
     }
   }
 
-  const otherItems = Object.values(BattleItems || {})
+  const otherItems = Object.values(battleItems || {})
     .map((item) => item?.name as ItemName)
     .filter((n) => !!n && !filterItems.includes(n))
     .sort(usageSorter);
@@ -304,7 +332,7 @@ export const buildItemOptions = (
       label: translateHeader('All'),
       options: otherItems.map((name) => ({
         label: translate(name),
-        rightLabel: findUsagePercent(name),
+        rightLabel: findUsagePercent?.(name),
         value: name,
       })),
     });

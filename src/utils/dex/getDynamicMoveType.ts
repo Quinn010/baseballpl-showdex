@@ -147,21 +147,25 @@ export const getDynamicMoveType = (
     case 'Ivy Cudgel': {
       // attempt to determine the type from the forme
       switch (speciesForme) {
+        case 'Ogereena':
         case 'Ogerpon': // Regular Ogerpon
         case 'Ogerpon-Teal-Tera': { // Regular Ogerpon tera
           return 'Grass';
         }
 
+        case 'Ogereena-Wellspring':
         case 'Ogerpon-Wellspring': // Ogerpon-Wellspring
         case 'Ogerpon-Wellspring-Tera': { // Ogerpon-Wellspring-tera
           return 'Water';
         }
 
+        case 'Ogereena-Hearthflame':
         case 'Ogerpon-Hearthflame': // Ogerpon-Hearthflame
         case 'Ogerpon-Hearthflame-Tera': { // Ogerpon-Hearthflame-tera
           return 'Fire';
         }
 
+        case 'Ogereena-Cornerstone':
         case 'Ogerpon-Cornerstone': // Ogerpon-Corenerstone
         case 'Ogerpon-Cornerstone-Tera': { // Ogerpon-Corenerstone-tera
           return 'Rock';
