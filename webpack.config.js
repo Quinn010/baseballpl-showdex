@@ -98,6 +98,31 @@ const sortAssetsPlugin = {
         name: 'SortAssets',
         stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_TRANSFER - 1,
       }, (assets) => {
+        if (assets['manifest.json']) {
+          const parsed = JSON.parse(assets['manifest.json'].source().toString());
+          const chunkResources = Object.keys(assets).filter((name) => (
+            (name.endsWith('.js') || name.endsWith('.js.map'))
+              && name !== 'content.js'
+              && name !== 'background.js'
+          ));
+
+          if (Array.isArray(parsed.web_accessible_resources)) {
+            if (typeof parsed.web_accessible_resources[0] === 'object' && parsed.web_accessible_resources[0] !== null) {
+              parsed.web_accessible_resources[0].resources = Array.from(new Set([
+                ...(parsed.web_accessible_resources[0].resources || []),
+                ...chunkResources,
+              ])).sort();
+            } else {
+              parsed.web_accessible_resources = Array.from(new Set([
+                ...parsed.web_accessible_resources,
+                ...chunkResources,
+              ])).sort();
+            }
+
+            assets['manifest.json'] = new webpack.sources.RawSource(JSON.stringify(parsed));
+          }
+        }
+
         Object.keys(assets).sort().forEach((name) => {
           const source = assets[name];
 
@@ -603,33 +628,11 @@ const envConfig = {
     optimization: {
       minimize: true,
       minimizer: [new TerserPlugin()],
-
-      // not required on dev cause you can load a single big ass file no problemo (even into Firefox!)
-      /** @todo Find a way to get the names of the generated chunks and inject it as an env or something (for use in content). */
-      // splitChunks: {
-      //   automaticNameDelimiter: '.',
-      //   minSize: 1024 ** 2, // 1 MB
-      //   maxSize: 4 * (1024 ** 2), // 4 MB
-      //
-      //   cacheGroups: {
-      //     // disable the default cache groups
-      //     default: false,
-      //
-      //     // chunk the big ass JSON files from @pkmn/dex (particularly learnsets.json)
-      //     // (required for submitting to Mozilla's AMO, which enforces a 4 MB limit per file)
-      //     pkmn: {
-      //       // test: /\.json$/i,
-      //       // test: ({ resource }) => typeof resource === 'string'
-      //       //   && resource.includes('node_modules')
-      //       //   && resource.includes('@pkmn')
-      //       //   && resource.endsWith('.json'),
-      //       test: /\/node_modules\/@pkmn\/.+\.json$/i,
-      //       chunks: 'all',
-      //       name: 'pkmn',
-      //       // filename: '[name].js',
-      //     },
-      //   }, // end cacheGroups in optimization.splitChunks
-      // }, // end splitChunks in optimization
+      splitChunks: {
+        chunks: 'async',
+        minSize: 256 * 1024,
+        maxSize: 2 * 1024 * 1024,
+      },
     },
   }),
 };
