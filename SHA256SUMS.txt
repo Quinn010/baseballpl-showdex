@@ -1,2 +1,2 @@
-f121108d5f41b752edfc9cdebeb726d9a1e4a845a67386a37769167fb982650b  baseballpl-showdex-v1.4.2-b1A28578B94B.chrome.zip
-0cd23bfd254920d63d0a89fca77b42373a52ed3d4bdad252b98a86492ead5bce  baseballpl-showdex-v1.4.2-b1A28579D8EB.firefox.xpi
+2d312e17f88ff9ab74bf10d73a05d83b6a98fd3a4d56848161effe74d9a26b8d  baseballpl-showdex-v1.4.2-b1A2859978EE.chrome.zip
+d26885f296210ae79b1fcbeb849caa68d7de1a1780f7175bb5d2b9a6ba74ec6a  baseballpl-showdex-v1.4.2-b1A2859A1E4E.firefox.xpi
