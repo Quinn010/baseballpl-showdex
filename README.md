@@ -1,6 +1,6 @@
 # Showdex (BaseballPL Edition)
 
-Browser extension fork of [Showdex](https://github.com/doshidak/showdex) with built-in client-side support for all **7 BaseballPL Pet Mods** on **Dragon Heaven (`*.psim.us`)** and **Pokémon Showdown (`play.pokemonshowdown.com`)** — no server-side changes or Dragon Heaven server admin involvement required.
+Browser extension fork of [Showdex](https://github.com/doshidak/showdex) with built-in client-side support for all **7 BaseballPL Pet Mods** on **Dragon Heaven (`petmodsdh.com` / `*.psim.us`)** and **Pokémon Showdown (`play.pokemonshowdown.com`)** — no server-side changes or Dragon Heaven server admin involvement required.
 
 ## Supported Pet Mods & Sample Sets
 
