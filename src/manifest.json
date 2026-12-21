@@ -7,10 +7,10 @@
   "author": "<-- auto-filled; do not edit -->",
   "homepage_url": "<-- auto-filled; do not edit -->",
 
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "baseballpl-showdex@quinn010.github.io",
-      "strict_min_version": "128.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
