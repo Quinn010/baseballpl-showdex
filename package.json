@@ -1,6 +1,6 @@
 {
   "name": "baseballpl-showdex",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Showdex fork with full client-side BaseballPL Pet Mod support (7 mods + bundled sample sets) for Dragon Heaven & Pokémon Showdown.",
   "author": "Keith Choison <keith@tize.io>",
   "license": "AGPL-3.0",
